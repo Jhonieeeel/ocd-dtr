@@ -1,0 +1,1855 @@
+<?php
+ 
+session_start();
+    if(!isset($_SESSION['user'])){
+		echo "<script>
+		alert('Session Expired, please login again');
+		window.location.href='login';
+		</script>";
+        
+    }
+ 
+include_once "database.php";
+ 
+   
+?>
+
+<html>
+<head>
+<style> 
+body {
+	background: url(images/bg.png) repeat;
+	font-family: "HelveticaNeue-Light", "Helvetica Neue Light", "Helvetica Neue", Helvetica, Arial, "Lucida Grande", sans-serif;
+	font-weight:300;
+	text-align: left;
+	text-decoration: none;
+	}
+</style>
+<title>OCD CARAGA</title>
+<script src="js/jquery-2.2.0.min.js"></script>
+<script src="js/bootstrap.min.js"></script>
+<script src="js/jquery.dataTables.js"></script>       
+<script src="js/notify.min.js"></script>       
+ 
+<link rel="stylesheet" type="text/css" href="css/jquery.dataTables.css">
+ 
+<link href="css/bootstrap.min.css" rel="stylesheet"/>
+<link rel="shortcut icon" href="images/favicon.ico" />
+</head>
+
+
+<body>
+<nav class="navbar navbar-default" >
+  <div class="container-fluid">
+    <!-- Brand and toggle get grouped for better mobile display -->
+    <div class="navbar-header">
+      <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#bs-example-navbar-collapse-1" aria-expanded="false">
+        <span class="sr-only">Toggle navigation</span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+      </button>
+      <a class="navbar-brand" style="background-color:#E0E0E0  " href="#">OCD Attendance Page</a>
+    </div>
+
+    <!-- Collect the nav links, forms, and other content for toggling -->
+    <div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">
+        <ul class="nav navbar-nav">
+		<li class="active"><a href="#">Rectification Page</a></li>
+       </ul>
+      <ul class="nav navbar-nav navbar-right">
+        <li><a href="employees">Employee Profile</a></li>
+        
+         
+        <li class="dropdown">
+          <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false"><?php echo $_SESSION["user"]; ?> <span class="glyphicon glyphicon-user"></span></a>
+          <ul class="dropdown-menu">
+            <li><a href="#">Change Password</a></li>
+			 <li role="separator" class="divider"></li>
+            <li><a href="login">Logout</a></li>
+            
+          </ul>
+        </li>
+      </ul>
+    </div><!-- /.navbar-collapse -->
+  </div><!-- /.container-fluid -->
+</nav>
+</br>
+</br>
+</br>
+<div class="container">
+
+	<div class="panel panel-success">
+	<div class="panel-heading" style="background-color:#D4DEDF">View DTR</div>
+	<div class="panel-body" align="center">
+   
+	<div class="row">
+		<div class="col-sm-6" align="left">
+			<label class="col-sm-4">NAME:</label>
+			<input type="text" id="owner_name" name="owner_name" class="col-sm-8 form-control" placeholder="click here" readonly/> 
+		</div>
+		
+		<div class="col-sm-6" align="left" >
+			<label class="col-sm-4">DTR number:</label>
+			<input type="text" id="owner_number" class="col-sm-8 form-control" readonly/> 
+		</div>
+  
+	</div>
+  
+	</div>
+   
+   
+	<div class="row">
+	<div class="col-sm-4" >
+		<label>Year: </label>
+			<select id="dtr_year" class="form-control">
+			<option value="<?php echo date("Y");?>"><?php echo date("Y");?></option>
+			<option value="<?php echo date("Y") - 1;?>"><?php echo date("Y") - 1;?></option>
+			<option value="<?php echo date("Y") - 2;?>"><?php echo date("Y") - 2;?></option>
+		</select>
+	</div>
+   
+	<div class="col-sm-4" >
+		<label>Month: </label>
+		<select id="dtr_month" class="form-control">
+			<option value="<?php echo date("n");?>"><?php echo date("F");?></option>
+			<option value="1">Jaunary</option>
+			<option value="2">February</option>
+			<option value="3">March</option>
+			<option value="4">April</option>
+			<option value="5">May</option>
+			<option value="6">June</option>
+			<option value="7">July</option>
+			<option value="8">August</option>
+			<option value="9">September</option>
+			<option value="10">October</option>
+			<option value="11">November</option>
+			<option value="12">December</option>
+		</select>
+	</div>
+  
+	<div class="col-sm-4" >
+		<label> &nbsp; </label>
+		<select id="dtr_half" class="form-control">
+			<option value="1-30">all</option>
+			<option value="1-15">1-15</option>
+			<option value="16-31">16-31</option>
+		</select> 
+	</div>
+	
+	<div class="col-sm-12" align="center">
+	  
+		 </br>
+		<button class="btn btn-success" name="display_dtr" id="display_dtr">display</button> 
+		<button class="btn" id="printdtr">CSC Form No. 48</button> 
+		<button class="btn" id="rectify_attendance">rectify</button> 
+	</br>
+	</br>
+	</div>
+  
+  </div>
+  </div>
+  
+  <div class="panel panel-success">
+			<div class="panel-body" align="center">
+				<div id="emp_info">
+						<table style="width:80%" id="dtr_info" class="table table-bordered table-hover table-striped">
+							<thead align="center" style="font-weight: bold;">
+								<tr>
+									<td style="vertical-align: middle;"  rowspan="2">Day</td>
+									<td style="vertical-align: middle;" rowspan="2">Weekday</td>
+									<td colspan="2">A.M.</td>
+									<td colspan="2">P.M.</td>
+									<td style="vertical-align: middle;width:200px" rowspan="2">Scan Logs</td>
+								</tr>
+								
+								<tr>
+									<td>Arival</td>
+									<td>Departure</td>
+									<td>Arival</td>
+									<td>Departure</td>
+									 
+								</tr>
+							</thead>
+							
+							<tbody>
+								<tr>
+								<td></td>
+								<td></td>
+								<td></td>
+								<td></td>
+								<td></td>
+								<td></td>
+								<td style=" width:300px;word-wrap: break-word;"></td>
+								</tr>
+							</tbody>
+						</table>
+						</div>
+			</div>
+  </div>
+  
+</div>
+ <label></label>
+</div>
+
+<div id="print_dtr">
+<table id="pop_dtr" style="border-spacing: 30px 50px;" >
+<tr>
+<td>
+<div id="side1" style="left: 50%; width: 40%;">
+<table class="border" style="font-size: .45em;text-align: center;padding-top: 0px;padding-bottom: 0px;border: 1px;border-bottom-width: 0px;border-top-width: 0px;border-left-width: 0px;border-right-width: 0px;border-spacing: 0px;">
+<tbody><tr>
+<td colspan="7" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 0px white;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;font-size:12px" class="headers"><center><b>DAILY TIME RECORD</b></center>
+</td>
+</tr>
+<tr>
+<td colspan="7" align="left" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 0px white;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;font-size:4px" class="headers">&nbsp;</td>
+</tr>
+<tr>
+<td colspan="7" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 0px white;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;font-size:18px" class="headers" id="headname2"><center><u>    &nbsp;&nbsp; &nbsp;&nbsp;    </u></center>
+</td>
+</tr>
+<tr>
+<td colspan="7" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 0px white;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;font-size:12px" class="headers"><center>(NAME)</center></td>
+</tr>
+<tr><td align="left" colspan="4" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 0px white;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;font-size:12px" class="headers">For the month of</td>
+<td align="left" colspan="7" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 0px white;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;font-size:13px" class="headers" id="head_date2"><u>January&nbsp;1-31&nbsp;2016</u></td></tr>
+<tr><td align="left" colspan="4" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 0px white;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;font-size:12px" class="headers">Official Hours for</td>
+<td align="left" colspan="3" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 0px white;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;font-size:12px" class="headers">Reg. Days</td></tr>
+<tr>
+<td colspan="4" align="left" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 0px white;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;font-size:12px" class="headers">Arrival and Departure</td>
+<td colspan="3" align="left" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 0px white;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;font-size:12px" class="headers">Saturdays</td>
+</tr>
+<tr>
+<td class="border1" style="border-top-width: 0px;border-bottom-width: solid 1px black;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;" colspan="7" height="1px"></td>
+</tr>
+<tr>
+<td class="border1" style="border-top-width: 0px;border-bottom-width: solid 1px black;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;" rowspan="2">Day</td>
+<td class="border1" style="border-top-width: 0px;border-bottom-width: solid 1px black;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;" colspan="2">
+									<center>A.M.</center></td>
+			<td class="border1" style="border-top-width: 0px;border-bottom-width: solid 1px black;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;" colspan="2">
+									<center>P.M.</center></td>
+			<td class="border1" style="border-top-width: 0px;border-bottom-width: solid 1px black;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;" colspan="2">
+								 <center>UNDERTIME</center></td>    </tr>
+<tr bgcolor="white">
+    
+   <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"> <center>Arrival </center></td>
+	<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"> <center>Departure </center></td>
+ 		<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"> <center>Arrival </center></td>
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"> <center>Departure</center></td>
+					<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"> <center>Hours</center></td>
+					<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"> <center>Minutes</center></td>
+
+</tr></tbody><tbody>
+
+			<tr id="dtr1" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>1</center></td>
+			<td class="border dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+			<tr id="dtr2" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>2</center></td>
+			<td class="border dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+			<tr id="dtr3" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>3</center></td>
+			<td class="border dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+			<tr id="dtr4" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>4</center></td>
+			<td class="border dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+			<tr id="dtr5" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>5</center></td>
+			<td class="border dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+			<tr id="dtr6" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>6</center></td>
+			<td class="border dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+			<tr id="dtr7" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>7</center></td>
+			<td class="border dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+			<tr id="dtr8" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>8</center></td>
+			<td class="border dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+			<tr id="dtr9" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>9</center></td>
+			<td class="border dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+			<tr id="dtr10" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>10</center></td>
+			<td class="border dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+			<tr id="dtr11" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>11</center></td>
+			<td class="border dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+			<tr id="dtr12" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>12</center></td>
+			<td class="border dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+			<tr id="dtr13" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>13</center></td>
+			<td class="border dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+			<tr id="dtr14" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>14</center></td>
+			<td class="border dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+			<tr id="dtr15" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>15</center></td>
+			<td class="border dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+			<tr id="dtr16" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>16</center></td>
+			<td class="border dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+			<tr id="dtr17" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>17</center></td>
+			<td class="border dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+			<tr id="dtr18" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>18</center></td>
+			<td class="border dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+			<tr id="dtr19" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>19</center></td>
+			<td class="border dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+			<tr id="dtr20" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>20</center></td>
+			<td class="border dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+			<tr id="dtr21" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>21</center></td>
+			<td class="border dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+			<tr id="dtr22" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>22</center></td>
+			<td class="border dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+			<tr id="dtr23" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>23</center></td>
+			<td class="border dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+			<tr id="dtr24" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>24</center></td>
+			<td class="border dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+			<tr id="dtr25" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>25</center></td>
+			<td class="border dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+			<tr id="dtr26" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>26</center></td>
+			<td class="border dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+			<tr id="dtr27" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>27</center></td>
+			<td class="border dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+			<tr id="dtr28" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>28</center></td>
+			<td class="border dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+			<tr id="dtr29" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>29</center></td>
+			<td class="border dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+			<tr id="dtr30" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>30</center></td>
+			<td class="border dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+			<tr id="dtr31" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>31</center></td>
+			<td class="border dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+
+
+		 
+<td colspan="5" class="border" align="left" style="font-size:15px">Total</td><td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;">&nbsp;</td><td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;">&nbsp;</td></tr>
+<tr><td class="headers" colspan="7" align="left" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 0px white;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;font-size:11px">&nbsp;&nbsp;&nbsp; I CERTIFY on my honor that the above is a true and correct report
+of the hours of work performed record of which was made daily at the time of arrival
+and departure from office.</td></tr>
+<tr><td class="headers" colspan="7" height="2px" align="left" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 0px white;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;font-size:11px">&nbsp;</td></tr><tr>
+</tr><tr><td class="headers" colspan="7" height="4px" align="left" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 0px white;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;font-size:11px">&nbsp;</td></tr><tr>
+</tr><tr><td class="headers" colspan="7" height="2px" align="left" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 0px white;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;font-size:15px" id="footname"><center><u>    &nbsp;&nbsp; &nbsp;&nbsp;    </u><br>
+Verified as to the prescribed office hours
+</center></td></tr><tr>
+</tr><tr><td class="headers" colspan="7" height="31px" align="left" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 0px white;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;font-size:8px">&nbsp;</td></tr><tr>
+</tr><tr><td class="headers" colspan="7" height="2px" align="right" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 0px white;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;font-size:15px" id="incharge_name"><center><u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u></center></td></tr><tr>
+</tr><tr><td class="headers" colspan="7" height="1px" align="right" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 0px white;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;font-size:11px" ><center>In-charge</center></td></tr><tr>
+</tr><tr><td class="headers" colspan="7" height="1px" align="right" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 0px white;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;font-size:11px"> </td></tr><tr>
+</tr><tr><td class="headers" colspan="7" height="1px" align="right" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 0px white;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;font-size:11px"> </td></tr><tr>
+</tr><tr><td class="headers" colspan="7" height="1px" align="right" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 0px white;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;font-size:11px"> </td></tr><tr>
+</tr><tr><td class="headers" colspan="7" height="1px" align="left" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 0px white;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;font-size:11px"><i>DSI - Duty Staff In</i></td></tr><tr>
+</tr><tr><td class="headers" colspan="7" height="1px" align="left" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 0px white;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;font-size:11px"><i>DSO - Duty Staff Out</i></td></tr><tr>
+</tr><tr><td class="headers" colspan="7" height="1px" align="left" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 0px white;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;font-size:11px"><i>OT - Official Travel</i></td></tr><tr>
+</tr><tr><td class="headers" colspan="7" height="1px" align="left" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 0px white;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;font-size:11px;" ><i>OB - Official Business</i></td></tr><tr>
+</tr><tr><td class="headers" colspan="7" height="1px" align="left" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 0px white;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;font-size:11px;" ><i>OL - On Leave</i></td></tr><tr>
+</tr><tr><td class="headers" colspan="7" height="1px" align="left" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 0px white;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;font-size:11px;" ><i>DO - Day Off</i></td></tr><tr>
+</tr></tbody></table>
+</div>
+</td>
+<td>
+<div id="side2" style="right: 50%; width: 40%;">
+<table class="border" style="font-size: .45em;text-align: center;padding-top: 0px;padding-bottom: 0px;border: 1px;border-bottom-width: 0px;border-top-width: 0px;border-left-width: 0px;border-right-width: 0px;border-spacing: 0px;">
+<tbody><tr>
+<td colspan="7" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 0px white;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;font-size:12px" class="headers"><center><b>DAILY TIME RECORD</b></center>
+</td>
+</tr>
+<tr>
+<td colspan="7" align="left" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 0px white;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;font-size:4px" class="headers">&nbsp;</td>
+</tr>
+<tr>
+<td colspan="7" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 0px white;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;font-size:18px" class="headers" id="headname"><center><u>    &nbsp;&nbsp; &nbsp;&nbsp;       </u></center>
+</td>
+</tr>
+<tr>
+<td colspan="7" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 0px white;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;font-size:12px" class="headers"><center>(NAME)</center></td>
+</tr>
+<tr><td align="left" colspan="4" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 0px white;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;font-size:12px" class="headers">For the month of</td>
+<td align="left" colspan="7" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 0px white;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;font-size:13px" class="headers" id="head_date"><u>January&nbsp;1-31&nbsp;2016</u></td></tr>
+<tr><td align="left" colspan="4" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 0px white;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;font-size:12px" class="headers">Official Hours for</td>
+<td align="left" colspan="3" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 0px white;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;font-size:12px" class="headers">Reg. Days</td></tr>
+<tr>
+<td colspan="4" align="left" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 0px white;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;font-size:12px" class="headers">Arrival and Departure</td>
+<td colspan="3" align="left" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 0px white;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;font-size:12px" class="headers">Saturdays</td>
+</tr>
+<tr>
+<td class="border1" style="border-top-width: 0px;border-bottom-width: solid 1px black;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;" colspan="7" height="1px"></td>
+</tr>
+<tr>
+<td class="border1" style="border-top-width: 0px;border-bottom-width: solid 1px black;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;" rowspan="2">Day</td>
+<td class="border1" style="border-top-width: 0px;border-bottom-width: solid 1px black;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;" colspan="2">
+									<center>A.M.</center></td>
+			<td class="border1" style="border-top-width: 0px;border-bottom-width: solid 1px black;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;" colspan="2">
+									<center>P.M.</center></td>
+			<td class="border1" style="border-top-width: 0px;border-bottom-width: solid 1px black;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;" colspan="2">
+								 <center>UNDERTIME</center></td>    </tr>
+<tr bgcolor="white">
+    
+   <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"> <center>Arrival </center></td>
+	<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"> <center>Departure </center></td>
+ 		<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"> <center>Arrival </center></td>
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"> <center>Departure</center></td>
+					<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"> <center>Hours</center></td>
+					<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"> <center>Minutes</center></td>
+
+</tr></tbody><tbody>
+
+			<tr id="dup_dtr1" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>1</center></td>
+			<td class="border dup_dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+			<tr id="dup_dtr2" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>2</center></td>
+			<td class="border dup_dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+			<tr id="dup_dtr3" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>3</center></td>
+			<td class="border dup_dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+			<tr id="dup_dtr4" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>4</center></td>
+			<td class="border dup_dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+			<tr id="dup_dtr5" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>5</center></td>
+			<td class="border dup_dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+			<tr id="dup_dtr6" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>6</center></td>
+			<td class="border dup_dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+			<tr id="dup_dtr7" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>7</center></td>
+			<td class="border dup_dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+			<tr id="dup_dtr8" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>8</center></td>
+			<td class="border dup_dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+			<tr id="dup_dtr9" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>9</center></td>
+			<td class="border dup_dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+			<tr id="dup_dtr10" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>10</center></td>
+			<td class="border dup_dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+			<tr id="dup_dtr11" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>11</center></td>
+			<td class="border dup_dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+			<tr id="dup_dtr12" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>12</center></td>
+			<td class="border dup_dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+			<tr id="dup_dtr13" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>13</center></td>
+			<td class="border dup_dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+			<tr id="dup_dtr14" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>14</center></td>
+			<td class="border dup_dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+			<tr id="dup_dtr15" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>15</center></td>
+			<td class="border dup_dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+			<tr id="dup_dtr16" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>16</center></td>
+			<td class="border dup_dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+			<tr id="dup_dtr17" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>17</center></td>
+			<td class="border dup_dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+			<tr id="dup_dtr18" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>18</center></td>
+			<td class="border dup_dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+			<tr id="dup_dtr19" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>19</center></td>
+			<td class="border dup_dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+			<tr id="dup_dtr20" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>20</center></td>
+			<td class="border dup_dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+			<tr id="dup_dtr21" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>21</center></td>
+			<td class="border dup_dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+			<tr id="dup_dtr22" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>22</center></td>
+			<td class="border dup_dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+			<tr id="dup_dtr23" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>23</center></td>
+			<td class="border dup_dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+			<tr id="dup_dtr24" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>24</center></td>
+			<td class="border dup_dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+			<tr id="dup_dtr25" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>25</center></td>
+			<td class="border dup_dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+			<tr id="dup_dtr26" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>26</center></td>
+			<td class="border dup_dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+			<tr id="dup_dtr27" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>27</center></td>
+			<td class="border dup_dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+			<tr id="dup_dtr28" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>28</center></td>
+			<td class="border dup_dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+			<tr id="dup_dtr29" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>29</center></td>
+			<td class="border dup_dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+			<tr id="dup_dtr30" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>30</center></td>
+			<td class="border dup_dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+			<tr id="dup_dtr31" height="10px">
+			<td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center>31</center></td>
+			<td class="border dup_dtr_am_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_am_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_in" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+			<td class="border dup_dtr_pm_out" nowrap="nowrap" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;"><center></center></td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            <td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;" nowrap="nowrap" align="center">&nbsp;</td>
+            </tr>
+
+
+			 
+<td colspan="5" class="border" align="left" style="font-size:15px">Total</td><td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;">&nbsp;</td><td class="border" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 1px black;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 13px;">&nbsp;</td></tr>
+<tr><td class="headers" colspan="7" align="left" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 0px white;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;font-size:11px">&nbsp;&nbsp;&nbsp; I CERTIFY on my honor that the above is a true and correct report
+of the hours of work performed record of which was made daily at the time of arrival
+and departure from office.</td></tr>
+<tr><td class="headers" colspan="7" height="2px" align="left" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 0px white;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;font-size:11px">&nbsp;</td></tr><tr>
+</tr><tr><td class="headers" colspan="7" height="4px" align="left" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 0px white;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;font-size:11px">&nbsp;</td></tr><tr>
+</tr><tr><td class="headers" colspan="7" height="2px" align="left" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 0px white;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;font-size:15px" id="footname2"><center><u>    &nbsp;&nbsp; &nbsp;&nbsp;       </u><br>
+Verified as to the prescribed office hours
+</center></td></tr><tr>
+</tr><tr><td class="headers" colspan="7" height="31px" align="left" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 0px white;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;font-size:8px">&nbsp;</td></tr><tr>
+</tr><tr><td class="headers" colspan="7" height="2px" align="right" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 0px white;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;font-size:15px" id="incharge_name2"><center><u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u></center></td></tr><tr>
+</tr><tr><td class="headers" colspan="7" height="1px" align="right" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 0px white;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;font-size:11px"><center>In-charge</center></td></tr><tr>
+</tr><tr><td class="headers" colspan="7" height="1px" align="right" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 0px white;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;font-size:11px"> </td></tr><tr>
+</tr><tr><td class="headers" colspan="7" height="1px" align="right" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 0px white;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;font-size:11px"> </td></tr><tr>
+</tr><tr><td class="headers" colspan="7" height="1px" align="right" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 0px white;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;font-size:11px"> </td></tr><tr>
+</tr><tr><td class="headers" colspan="7" height="1px" align="left" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 0px white;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;font-size:11px"><i>DSI - Duty Staff In</i></td></tr><tr>
+</tr><tr><td class="headers" colspan="7" height="1px" align="left" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 0px white;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;font-size:11px"><i>DSO - Duty Staff Out</i></td></tr><tr>
+</tr><tr><td class="headers" colspan="7" height="1px" align="left" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 0px white;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;font-size:11px"><i>OT - Official Travel</i></td></tr><tr>
+</tr><tr><td class="headers" colspan="7" height="1px" align="left" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 0px white;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;font-size:11px;" ><i>OB - Official Business</i></td></tr><tr>
+</tr><tr><td class="headers" colspan="7" height="1px" align="left" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 0px white;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;font-size:11px;" ><i>OL - On Leave</i></td></tr><tr>
+</tr><tr><td class="headers" colspan="7" height="1px" align="left" style="border-top-width: 1px;padding-top: 0px;padding-bottom: 0px;border: solid 0px white;border-width: thin;font-family: Arial, Verdana, Helvetica, sans-serif;font-size: 12px;font-size:11px;" ><i>DO - Day Off</i></td></tr><tr>
+
+</tr></tbody></table>
+</div>
+</td>
+</tr>
+</table>
+</div>
+
+</body>
+
+<!-- MOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOODDDDDDDDDDDDAAAAAAAAAAAAAAAAAAAAAAAALLLLLLLLLLLLSSSSSSSSSSSS -->
+		<div id="propertiesmodal" class="modal fade">
+			<div class="modal-dialog" style= "width: 70%;">
+				<div class="modal-content">
+					<div class="modal-header">
+						<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+						<h4 class="modal-title text-center">SEARCH EMPLOYEE</h4>
+					</div> 
+
+					<div class="modal-body">
+
+						<div class="row">
+							<div class="form-group">
+								<div class="col-md-6"> 
+									<label>Name</label>
+									<input name="emp_search" id="emp_search" class="form-control" placeholder="enter keyword or blank to select all" type="text" />
+								</div>                                                                                           
+								<div class="col-md-6"> 
+									<label>DTR Number</label>
+									<input name="numsearch" maxlength="8" id="numsearch" class="form-control" type="text" />
+								</div>                                                                           
+								 
+							</div>
+						</div>
+						 
+						<br/>
+						<div class="col-md-2">
+							<label id="searchproperty" class="btn btn-warning" ><span class="glyphicon glyphicon-search"></span> SEARCH</label>
+						</div>
+						<br/>
+						<br/>
+						<br/>
+						<br/>
+						<div id="employee_result">
+						
+						</div>
+						
+					</div>
+
+					 
+					<div class="modal-footer">
+						<div class="row">
+							<div class="form-goup">
+								<div class="col-md-12 col-sm-12 col-xs-12">
+									<!-- button type="button" class="btn btn-default" data-dismiss="modal">Close</button -->
+
+									<div id="property_content">
+
+										<!-- dri mugawas ang based sa g.search -->
+
+									</div>
+								</div>
+							</div>
+						</div> 
+					</div>
+
+				</div>
+			</div>
+		</div>
+		
+		
+		<div id="rectify_modal" class="modal fade">
+			<div class="modal-dialog" style= "width: 70%;">
+				<div class="modal-content">
+					<div class="modal-header">
+						<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+						<h4 id="month_head" class="modal-title text-center">Select Date</h4>
+					</div> 
+
+					<div class="modal-body">
+
+						<div class="row">
+							<div class="form-group">
+								<div class="col-md-6"> 
+									<label>Name: &nbsp;</label>
+									<label id="name_of_emp">Name</label>
+									 
+								</div> 
+							</br>								
+								<div class="col-md-12"> 
+									<label>Select Day: &nbsp;</label>
+								
+									<select id="day_rec">
+									<option value="">-select-</option>
+									</select> 
+								</div>                                                                           
+								 
+							</div>
+						</div>
+						 
+						<br/>
+						<div id="append_rectifications_inputs">
+						<label>hour : </label> <input class="input_hr" name="input_hr[]" type="number" min="1" max="24" placeholder="24hr"/>
+						<label>minutes: </label> <input class="input_min" name="input_min[]" value="00" type="number" min="00" max="60"/>
+						<label>Action: </label>
+						<select name="rect_io[]">
+						<option value="">select</option>
+						<option value="S">In</option>
+						<option value="E">Out</option>
+						<option value="X">OB</option>
+						<option value="Y">OT</option>
+						<option value="A">duty staff in</option>
+						<option value="F">duty staff out</option>
+						<option value="OL">On Leave</option>
+						<option value="DO">Day Off</option>
+						</select>
+						</br>
+						</div>
+						<div id="append_rectifications">
+						<div class="col-md-2">
+							<label id="add_inputs" class="btn btn-default" ><span class="glyphicon glyphicon-plus"></span></label>
+							<label id="reload_inputs" class="btn btn-default" ><span class="glyphicon glyphicon-refresh"></span></label>
+						</div>
+						</div>
+						
+						<br/>
+						<br/>
+						<br/>
+						<br/>
+						<button class="btn btn-success" id="save_rectify">save</button>
+						<table id="attendance_logs" class="table table-hover table-striped">
+						<thead>
+						<tr>
+						<th>Time</th>
+						<th>IN/OUT</th>
+						<th></th>
+						</tr>
+						</thead>
+						<tbody>
+						</tbody>
+						</table>
+						
+					</div>
+
+					 
+					<div class="modal-footer">
+						<div class="row">
+							<div class="form-goup">
+								<div class="col-md-12 col-sm-12 col-xs-12">
+									<!-- button type="button" class="btn btn-default" data-dismiss="modal">Close</button -->
+
+									<div id="property_content">
+
+										<!-- dri mugawas ang based sa g.search -->
+
+									</div>
+								</div>
+							</div>
+						</div> 
+					</div>
+
+				</div>
+			</div>
+		</div>
+<!-- MOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOODDDDDDDDDDDDAAAAAAAAAAAAAAAAAAAAAAAALLLLLLLLLLLLSSSSSSSSSSSS -->
+
+
+</html>
+
+
+
+<script language="Javascript">
+var increment;	
+var input_count = 1;	
+var department;
+$(document).ready(function(){
+	
+	$('#print_dtr').hide();
+	$('#printdtr').hide();
+	$('#rectify_attendance').hide();
+ 
+	//alert(new Date().getMonth());
+	var serial = 1;
+	 
+	var monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+	var monthEnd = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 1);
+	var monthLength = (monthEnd - monthStart) / (1000 * 60 * 60 * 24)
+	 
+	var myDays=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"]
+	//get day
+	
+
+	//alert(weekday); // 1
+	
+	for (i=0;i<monthLength;i++){
+		//get days on present month and year
+		var date_name = new Date().getFullYear() +"-"+ pad2(new Date().getMonth()+1) +"-"+ pad2(serial) +"T17:00:00Z";
+		
+		var get_day = new Date(date_name);
+		var weekday = get_day.getDay();
+		
+                           $('#dtr_info tbody').append("<tr id='"+pad2(serial)+"' style='cursor:default'>"+
+                                "<td  class=''>"+pad2(serial)+"</td>"+
+                                "<td  class=''>"+myDays[weekday]+"</td>"+
+                                "<td  class=''></td>"+
+                                "<td  class=''></td>"+
+                                "<td  class=''></td>"+
+                                "<td  class=''></td>"+
+                                "<td  class='scan_logs'></td>"+
+                                "</tr>");
+                            serial = serial + 1;
+							}; 
+	});
+
+function pad2(number) {   
+     return (number < 10 ? '0' : '') + number
+}
+	
+$("#owner_name").click(function(){
+			 
+		$("#propertiesmodal").modal('show');
+			 
+	});
+ 	
+$("#searchproperty").click(function(event){
+	 
+	var holder = new Array();
+		  $.ajax({
+			url:'ocd_query.php',
+			type: 'POST',
+			data: {pass_name: $("#emp_search").val(), pass_id: $("#numsearch").val()},
+			dataType: "json",
+			success: function(data){
+				     holder = data;	
+					for (i=0;i<holder.length;i++){
+						// alert(holder[i]['name']);
+						$('#employee_result').empty().append(' <table id="emp_table" class="table table-hover" style="overflow: scroll;"></table>'); 
+						$('#emp_table').empty().append("<thead><tr> <th>Name</th> <th>DTR Number</th><th>Department</th> <th>action</th> </tr></thead><tbody></tbody>"); 
+                        for (i=0;i<holder.length;i++){
+                           $('#emp_table tbody').append("<tr id='"+holder[i]['emp_number']+"' style='cursor:default'>"+
+                                "<td  class='emp_name'>"+holder[i]['name']+"</td>"+
+                                "<td  class='emp_number'>"+holder[i]['emp_number']+"</td>"+ 
+                                "<td  class='emp_dept'>"+holder[i]['cdepartment']+"</td>"+ 
+                                "<td  class='select_emp'><button class='btn btn-success'>select</button></td>"+ 
+                                "</tr>");
+                            };   
+					}
+					$('#emp_table').dataTable(); 
+					 
+					$('#emp_table').on('click','.select_emp',function() {
+					var tr_id = $(this).closest('tr').attr('id');
+					var hold_name = $('#' + tr_id + ' td.emp_name').text();  
+					var hold_num = $('#' + tr_id + ' td.emp_number').text();  
+					var empl_dept = $('#' + tr_id + ' td.emp_dept').text();  
+					department = empl_dept;
+					//alert(department);
+					$('#owner_name').val(hold_name);
+					$('#owner_number').val(hold_num);
+					$( "#propertiesmodal" ).modal('hide');   
+					});	
+					  
+					  
+					  },
+						  
+					error: function(){
+					alert("error");
+					}
+			});
+			event.preventDefault();	
+			
+});
+
+$("#display_dtr").click(function(event){
+		var dtr_date_range;
+		var monthStart = new Date($("#dtr_year").val(), $("#dtr_month").val() -1, 1);
+		var monthEnd = new Date($("#dtr_year").val(), $("#dtr_month").val(), 1);
+		var monthLength = (monthEnd - monthStart) / (1000 * 60 * 60 * 24);
+		 
+		if($('#dtr_half').val()=="1-30"){
+			dtr_date_range = "1-"+monthLength;
+		}
+		else if($('#dtr_half').val()=="16-31"){
+			dtr_date_range = "16-"+monthLength;
+		}
+		else{
+			dtr_date_range = $('#dtr_half').val();
+		}
+		
+		$('#headname').empty().append("<center><u>"+$('#owner_name').val()+"</u></center>");
+		$('#headname2').empty().append("<center><u>"+$('#owner_name').val()+"</u></center>");
+		$('#footname').empty().append("<center><u>"+$('#owner_name').val()+"</u></center>");
+		$('#footname2').empty().append("<center><u>"+$('#owner_name').val()+"</u></center>");
+		$('#head_date2').empty().append("<u>"+$("#dtr_month option:selected").text()+" "+dtr_date_range+" "+ $('#dtr_year').val()+"</u>");
+		$('#head_date').empty().append("<u>"+$("#dtr_month option:selected").text()+" "+dtr_date_range+" "+ $('#dtr_year').val()+"</u>");
+		
+		
+ 
+		
+		if(!$('#owner_name').val()) {
+        $('#owner_name').notify("Please Select Employee first","error",{position:"top"});
+		$('#owner_name').focus();
+        } 	 
+		else{
+			//alert("asd");
+		populate_dtr_table();
+		get_dtr_signatory();
+		$('#printdtr').show();
+		$('#rectify_attendance').show();
+		}	 
+	});	
+
+function get_dtr_signatory(){
+	check_session();
+	var holder = new Array();
+	 
+		  $.ajax({
+			url:'ocd_query.php',
+			type: 'POST',
+			data: {pass_dept: department},
+			dataType: "json",
+			success: function(data){
+				     holder = data;	
+					 $('#incharge_name').empty().append("<center><u>"+holder[0]['dtr_sign']+"</u></center>"); 
+					 $('#incharge_name2').empty().append("<center><u>"+holder[0]['dtr_sign']+"</u></center>"); 
+					  },
+						  
+					error: function(){
+					alert("error");
+					}
+			});
+			//event.preventDefault();	  
+}	
+
+function populate_dtr_table(){
+	check_session();
+	var checkday = 0;
+	$('.dtr_am_in').empty();
+	$('.dtr_am_out').empty();
+	$('.dtr_pm_in').empty();
+	$('.dtr_pm_out').empty();
+	
+	$('.dup_dtr_am_in').empty();
+	$('.dup_dtr_am_out').empty();
+	$('.dup_dtr_pm_in').empty();
+	$('.dup_dtr_pm_out').empty();
+		
+	increment = 1;
+	$('#dtr_info tbody').empty();
+	//$('#day_rec').empty().append("<option value=''>select</option>");
+	
+     
+	var myDays=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+	var monthStart = new Date($("#dtr_year").val(), $("#dtr_month").val() -1, 1);
+	var monthEnd = new Date($("#dtr_year").val(), $("#dtr_month").val(), 1);
+	var monthLength = (monthEnd - monthStart) / (1000 * 60 * 60 * 24);
+	
+	for (i=0;i<monthLength;i++){
+		var date_name = $("#dtr_year").val() +"-"+ pad2($("#dtr_month").val()) +"-"+ pad2(increment) +"T17:00:00Z";
+		var get_day = new Date(date_name);
+		var weekday = get_day.getDay();
+		 $('#dtr_info tbody').append("<tr id='row"+increment+"' style='cursor:default'>"+
+                                "<td  class=''>"+pad2(increment)+"</td>"+
+                                "<td  class=''>"+myDays[weekday]+"</td>"+
+                                "<td  class='am_in'></td>"+
+                                "<td  class='am_out'></td>"+
+                                "<td  class='pm_in'></td>"+
+                                "<td  class='pm_out'></td>"+
+                                "<td  style='' class='scan_logs'></td>"+
+                                "</tr>");
+		
+		 
+		populate_2(increment,weekday,$("#dtr_half").val());						
+		
+		$('#day_rec').append("<option value='"+(i + 1)+"'>"+(i + 1)+"</option>");
+		increment = increment + 1;  
+	 		
+   } 
+	   
+}
+
+function populate_2(receiver,receiver2,receiver3){
+	//alert(receiver);
+	  var date_for_holiday = $("#dtr_year").val() + "-" + pad2($("#dtr_month").val()) + "-" + pad2(receiver);
+	var holder = new Array();
+		  $.ajax({
+			url:'ocd_query.php',
+			type: 'POST',
+			data: {pass_year: $("#dtr_year").val(), pass_month: $("#dtr_month").val(),pass_day: receiver,pass_emp_number: $("#owner_number").val(),pass_dtr_half: $("#dtr_half").val()},
+			dataType: "json",
+			success: function(data){
+					//alert(increment);
+					holder = data;
+					//get day
+					
+					var array_out1 = new Array();
+					var array_out = new Array();
+					var array_in1 = new Array();
+					var array_in = new Array();
+				    var scan_log = new Array();	
+					for (j=0;j<holder.length;j++){
+						var in_or_out;
+						
+						if(holder[j]['cin/out']=="A"){
+							in_or_out = "DSI";
+						}
+						else if(holder[j]['cin/out']=="F"){
+							in_or_out = "DSO";
+						}
+						else if(holder[j]['cin/out']=="S"){
+							in_or_out = "in";
+						}
+						else if(holder[j]['cin/out']=="E"){
+							in_or_out = "out";
+						}
+						else if(holder[j]['cin/out']=="X"){
+							in_or_out = "OB";
+						}
+						else if(holder[j]['cin/out']=="Y"){
+							in_or_out = "OT";
+						}
+						else if(holder[j]['cin/out']=="Z"){
+							in_or_out = "duty staff";
+						}
+						else if(holder[j]['cin/out']=="DO"){
+							in_or_out = "DO";
+						}
+						else if(holder[j]['cin/out']=="OL"){
+							in_or_out = "OL";
+						}
+						else{
+							in_or_out = holder[j]['cin/out'];
+						}
+					scan_log.push("<li>" + holder[j]['OrderTime1'] + ":"+ pad2(holder[j]['OrderTime3']) + ":" + pad2(holder[j]['sec_time']) +" "+ in_or_out + "</li>");
+					// <-- normal days
+					//am in
+					if(holder[j]['cin/out'] =='S' && holder[j]['OrderTime1'] >= 3 && holder[j]['OrderTime1'] <= 11){
+						
+						array_in.push(tConvert(pad2(holder[j]['OrderTime1']) + ":"+ pad2(holder[j]['OrderTime3']) + ":" + pad2(holder[j]['sec_time'])));
+						array_in1.push(tConvert(pad2(holder[j]['OrderTime1']) + ":"+ pad2(holder[j]['OrderTime3'])));
+					}
+					//am out
+					if(holder[j]['cin/out'] =='E' && holder[j]['OrderTime1'] >= 5 && holder[j]['OrderTime1'] <= 13){
+						$('#dtr_info tbody #row'+receiver+' td.am_out').text(tConvert(pad2(holder[j]['OrderTime1']) + ":"+ pad2(holder[j]['OrderTime3']) + ":" + pad2(holder[j]['sec_time'])));
+						$('#pop_dtr tbody #dtr'+receiver+' td.dtr_am_out').text(tConvert(pad2(holder[j]['OrderTime1']) + ":"+ pad2(holder[j]['OrderTime3'])));
+						$('#pop_dtr tbody #dup_dtr'+receiver+' td.dup_dtr_am_out').text(tConvert(pad2(holder[j]['OrderTime1']) + ":"+ pad2(holder[j]['OrderTime3']))); 
+					}
+					//pm in
+					if(holder[j]['cin/out'] =='S' && holder[j]['OrderTime1'] >= 12 && holder[j]['OrderTime1'] <= 16){
+						$('#dtr_info tbody #row'+receiver+' td.pm_in').text(tConvert(holder[j]['OrderTime1'] + ":"+ pad2(holder[j]['OrderTime3']) + ":" + pad2(holder[j]['sec_time'])));
+						$('#pop_dtr tbody #dtr'+receiver+' td.dtr_pm_in').text(tConvert(holder[j]['OrderTime1'] + ":"+ pad2(holder[j]['OrderTime3'])));
+						$('#pop_dtr tbody #dup_dtr'+receiver+' td.dup_dtr_pm_in').text(tConvert(holder[j]['OrderTime1'] + ":"+ pad2(holder[j]['OrderTime3'])));  
+					}
+					//pm out
+					if(holder[j]['cin/out'] =='E' && holder[j]['OrderTime1'] >= 13 && holder[j]['OrderTime1'] <= 24){
+						
+						array_out.push(tConvert(pad2(holder[j]['OrderTime1']) + ":"+ pad2(holder[j]['OrderTime3']) + ":" + pad2(holder[j]['sec_time'])));
+						array_out1.push(tConvert(pad2(holder[j]['OrderTime1']) + ":"+ pad2(holder[j]['OrderTime3'])));
+						 
+					}
+					//normal days -->
+					
+					
+					//special days
+					//am in special
+					if( (holder[j]['cin/out'] =='X' || holder[j]['cin/out'] =='Y' || holder[j]['cin/out'] =='Z' || holder[j]['cin/out'] =='DO' || holder[j]['cin/out'] =='OL' ) && holder[j]['OrderTime1'] >= 3 && holder[j]['OrderTime1'] <= 11){
+						
+						array_in.push(in_or_out);
+						array_in1.push(in_or_out);
+					}
+					//am out special
+					if( (holder[j]['cin/out'] =='X' || holder[j]['cin/out'] =='Y' || holder[j]['cin/out'] =='Z' || holder[j]['cin/out'] =='DO' || holder[j]['cin/out'] =='OL' ) && holder[j]['OrderTime1'] >= 5 && holder[j]['OrderTime1'] <= 13){
+						
+						$('#dtr_info tbody #row'+receiver+' td.am_out').text(in_or_out);
+						$('#pop_dtr tbody #dtr'+receiver+' td.dtr_am_out').text(in_or_out);
+						$('#pop_dtr tbody #dup_dtr'+receiver+' td.dup_dtr_am_out').text(in_or_out); 
+					}
+					//pm in special
+					if( (holder[j]['cin/out'] =='X' || holder[j]['cin/out'] =='Y' || holder[j]['cin/out'] =='Z' || holder[j]['cin/out'] =='DO' || holder[j]['cin/out'] =='OL' ) && holder[j]['OrderTime1'] >= 12 && holder[j]['OrderTime1'] <= 16){
+						
+						$('#dtr_info tbody #row'+receiver+' td.pm_in').text(in_or_out);
+						$('#pop_dtr tbody #dtr'+receiver+' td.dtr_pm_in').text(in_or_out);
+						$('#pop_dtr tbody #dup_dtr'+receiver+' td.dup_dtr_pm_in').text(in_or_out); 
+					}
+					//pm out special
+					if( (holder[j]['cin/out'] =='X' || holder[j]['cin/out'] =='Y' || holder[j]['cin/out'] =='Z' || holder[j]['cin/out'] =='DO' || holder[j]['cin/out'] =='OL' ) && holder[j]['OrderTime1'] >= 14 && holder[j]['OrderTime1'] <= 24){
+						array_out = [];
+						array_out1 = [];
+						array_out.push(in_or_out);
+						array_out1.push(in_or_out);
+					}
+					
+					if(holder[j]['cin/out'] =='A' && holder[j]['OrderTime1'] >= 13 && holder[j]['OrderTime1'] <= 24){
+						array_out = [];
+						array_out1 = [];
+						array_out.push(in_or_out +" "+ tConvert(pad2(holder[j]['OrderTime1']) + ":"+ pad2(holder[j]['OrderTime3'])));
+						array_out1.push(in_or_out +" "+ tConvert(pad2(holder[j]['OrderTime1']) + ":"+ pad2(holder[j]['OrderTime3']))); 
+					}
+					if(holder[j]['cin/out'] =='A' && holder[j]['OrderTime1'] >= 1 && holder[j]['OrderTime1'] <= 12){
+						array_in = [];
+						array_in1 = [];
+						array_in.push(in_or_out +" "+ tConvert(pad2(holder[j]['OrderTime1']) + ":"+ pad2(holder[j]['OrderTime3'])));
+						array_in1.push(in_or_out +" "+ tConvert(pad2(holder[j]['OrderTime1']) + ":"+ pad2(holder[j]['OrderTime3'])));
+					}
+					
+					if(holder[j]['cin/out'] =='F' && holder[j]['OrderTime1'] >= 13 && holder[j]['OrderTime1'] <= 24){
+						array_out = [];
+						array_out1 = [];
+						array_out.push(in_or_out +" "+ tConvert(pad2(holder[j]['OrderTime1']) + ":"+ pad2(holder[j]['OrderTime3'])));
+						array_out1.push(in_or_out +" "+ tConvert(pad2(holder[j]['OrderTime1']) + ":"+ pad2(holder[j]['OrderTime3']))); 
+					}
+					if(holder[j]['cin/out'] =='F' && holder[j]['OrderTime1'] >= 1 && holder[j]['OrderTime1'] <= 12){
+						array_in = [];
+						array_in1 = [];
+						array_in.push(in_or_out +" "+ tConvert(pad2(holder[j]['OrderTime1']) + ":"+ pad2(holder[j]['OrderTime3'])));
+						array_in1.push(in_or_out +" "+ tConvert(pad2(holder[j]['OrderTime1']) + ":"+ pad2(holder[j]['OrderTime3'])));
+					}
+					//special days
+					
+					}
+					//scan logs
+					var scan_log_view = scan_log.join('\n');
+					$('#dtr_info tbody #row'+receiver+' td.scan_logs').html("<ul>" +scan_log_view +"</ul>" ); 
+					 
+					//PM Out
+					$('#dtr_info tbody #row'+receiver+' td.pm_out').text(array_out[0]);
+					$('#pop_dtr tbody #dtr'+receiver+' td.dtr_pm_out').text(array_out1[0]);
+					$('#pop_dtr tbody #dup_dtr'+receiver+' td.dup_dtr_pm_out').text(array_out1[0]);
+					//AM IN
+					$('#dtr_info tbody #row'+receiver+' td.am_in').text(array_in[0]);
+					$('#pop_dtr tbody #dtr'+receiver+' td.dtr_am_in').text(array_in1[0]);
+					$('#pop_dtr tbody #dup_dtr'+receiver+' td.dup_dtr_am_in').text(array_in1[0]);
+						
+					if(receiver3 == "1-15"){
+						if(receiver <= 15){
+							if(receiver2 == 0){
+							if(!$('#dtr_info tbody #row'+receiver+' td.pm_out').text() && !$('#dtr_info tbody #row'+receiver+' td.am_in').text() && !$('#dtr_info tbody #row'+receiver+' td.am_out').text() && !$('#dtr_info tbody #row'+receiver+' td.pm_in').text()){
+								/* $('#dtr_info tbody #row'+receiver+' td.am_in').text("sunday");
+								$('#dtr_info tbody #row'+receiver+' td.am_out').text("sunday");
+								$('#dtr_info tbody #row'+receiver+' td.pm_in').text("sunday");
+								$('#dtr_info tbody #row'+receiver+' td.pm_out').text("sunday"); */
+								
+								$('#pop_dtr tbody #dtr'+receiver+' td.dtr_pm_out').text("sunday");
+								$('#pop_dtr tbody #dtr'+receiver+' td.dtr_pm_in').text("sunday");
+								$('#pop_dtr tbody #dtr'+receiver+' td.dtr_am_out').text("sunday");
+								$('#pop_dtr tbody #dtr'+receiver+' td.dtr_am_in').text("sunday");
+								
+								$('#pop_dtr tbody #dup_dtr'+receiver+' td.dup_dtr_pm_out').text("sunday");
+								$('#pop_dtr tbody #dup_dtr'+receiver+' td.dup_dtr_pm_in').text("sunday");
+								$('#pop_dtr tbody #dup_dtr'+receiver+' td.dup_dtr_am_out').text("sunday");
+								$('#pop_dtr tbody #dup_dtr'+receiver+' td.dup_dtr_am_in').text("sunday");
+							}
+							
+							}
+							else if(receiver2 == 6){
+								if(!$('#dtr_info tbody #row'+receiver+' td.pm_out').text() && !$('#dtr_info tbody #row'+receiver+' td.am_in').text() && !$('#dtr_info tbody #row'+receiver+' td.am_out').text() && !$('#dtr_info tbody #row'+receiver+' td.pm_in').text()){
+									/* $('#dtr_info tbody #row'+receiver+' td.am_in').text("saturday");
+									$('#dtr_info tbody #row'+receiver+' td.am_out').text("saturday");
+									$('#dtr_info tbody #row'+receiver+' td.pm_in').text("saturday");
+									$('#dtr_info tbody #row'+receiver+' td.pm_out').text("saturday"); */
+									
+									$('#pop_dtr tbody #dtr'+receiver+' td.dtr_pm_out').text("saturday");
+									$('#pop_dtr tbody #dtr'+receiver+' td.dtr_pm_in').text("saturday");
+									$('#pop_dtr tbody #dtr'+receiver+' td.dtr_am_out').text("saturday");
+									$('#pop_dtr tbody #dtr'+receiver+' td.dtr_am_in').text("saturday");
+									
+									$('#pop_dtr tbody #dup_dtr'+receiver+' td.dup_dtr_pm_out').text("saturday");
+									$('#pop_dtr tbody #dup_dtr'+receiver+' td.dup_dtr_pm_in').text("saturday");
+									$('#pop_dtr tbody #dup_dtr'+receiver+' td.dup_dtr_am_out').text("saturday");
+									$('#pop_dtr tbody #dup_dtr'+receiver+' td.dup_dtr_am_in').text("saturday");
+								}
+							}
+							else{
+								
+							}	
+						}
+					}
+					else if(receiver3 == "16-31"){
+						if(receiver >= 16 && receiver <=31){
+							if(receiver2 == 0){
+							if(!$('#dtr_info tbody #row'+receiver+' td.pm_out').text() && !$('#dtr_info tbody #row'+receiver+' td.am_in').text() && !$('#dtr_info tbody #row'+receiver+' td.am_out').text() && !$('#dtr_info tbody #row'+receiver+' td.pm_in').text()){
+								/* $('#dtr_info tbody #row'+receiver+' td.am_in').text("sunday");
+								$('#dtr_info tbody #row'+receiver+' td.am_out').text("sunday");
+								$('#dtr_info tbody #row'+receiver+' td.pm_in').text("sunday");
+								$('#dtr_info tbody #row'+receiver+' td.pm_out').text("sunday"); */
+								
+								$('#pop_dtr tbody #dtr'+receiver+' td.dtr_pm_out').text("sunday");
+								$('#pop_dtr tbody #dtr'+receiver+' td.dtr_pm_in').text("sunday");
+								$('#pop_dtr tbody #dtr'+receiver+' td.dtr_am_out').text("sunday");
+								$('#pop_dtr tbody #dtr'+receiver+' td.dtr_am_in').text("sunday");
+								
+								$('#pop_dtr tbody #dup_dtr'+receiver+' td.dup_dtr_pm_out').text("sunday");
+								$('#pop_dtr tbody #dup_dtr'+receiver+' td.dup_dtr_pm_in').text("sunday");
+								$('#pop_dtr tbody #dup_dtr'+receiver+' td.dup_dtr_am_out').text("sunday");
+								$('#pop_dtr tbody #dup_dtr'+receiver+' td.dup_dtr_am_in').text("sunday");
+							}
+							
+							}
+							else if(receiver2 == 6){
+								if(!$('#dtr_info tbody #row'+receiver+' td.pm_out').text() && !$('#dtr_info tbody #row'+receiver+' td.am_in').text() && !$('#dtr_info tbody #row'+receiver+' td.am_out').text() && !$('#dtr_info tbody #row'+receiver+' td.pm_in').text()){
+									/* $('#dtr_info tbody #row'+receiver+' td.am_in').text("saturday");
+									$('#dtr_info tbody #row'+receiver+' td.am_out').text("saturday");
+									$('#dtr_info tbody #row'+receiver+' td.pm_in').text("saturday");
+									$('#dtr_info tbody #row'+receiver+' td.pm_out').text("saturday"); */
+									
+									$('#pop_dtr tbody #dtr'+receiver+' td.dtr_pm_out').text("saturday");
+									$('#pop_dtr tbody #dtr'+receiver+' td.dtr_pm_in').text("saturday");
+									$('#pop_dtr tbody #dtr'+receiver+' td.dtr_am_out').text("saturday");
+									$('#pop_dtr tbody #dtr'+receiver+' td.dtr_am_in').text("saturday");
+									
+									$('#pop_dtr tbody #dup_dtr'+receiver+' td.dup_dtr_pm_out').text("saturday");
+									$('#pop_dtr tbody #dup_dtr'+receiver+' td.dup_dtr_pm_in').text("saturday");
+									$('#pop_dtr tbody #dup_dtr'+receiver+' td.dup_dtr_am_out').text("saturday");
+									$('#pop_dtr tbody #dup_dtr'+receiver+' td.dup_dtr_am_in').text("saturday");
+								}
+							}
+							else{
+								
+							}	
+						}
+					}
+					else{
+						if(receiver2 == 0){
+							if(!$('#dtr_info tbody #row'+receiver+' td.pm_out').text() && !$('#dtr_info tbody #row'+receiver+' td.am_in').text() && !$('#dtr_info tbody #row'+receiver+' td.am_out').text() && !$('#dtr_info tbody #row'+receiver+' td.pm_in').text()){
+								/* $('#dtr_info tbody #row'+receiver+' td.am_in').text("sunday");
+								$('#dtr_info tbody #row'+receiver+' td.am_out').text("sunday");
+								$('#dtr_info tbody #row'+receiver+' td.pm_in').text("sunday");
+								$('#dtr_info tbody #row'+receiver+' td.pm_out').text("sunday"); */
+								
+								$('#pop_dtr tbody #dtr'+receiver+' td.dtr_pm_out').text("sunday");
+								$('#pop_dtr tbody #dtr'+receiver+' td.dtr_pm_in').text("sunday");
+								$('#pop_dtr tbody #dtr'+receiver+' td.dtr_am_out').text("sunday");
+								$('#pop_dtr tbody #dtr'+receiver+' td.dtr_am_in').text("sunday");
+								
+								$('#pop_dtr tbody #dup_dtr'+receiver+' td.dup_dtr_pm_out').text("sunday");
+								$('#pop_dtr tbody #dup_dtr'+receiver+' td.dup_dtr_pm_in').text("sunday");
+								$('#pop_dtr tbody #dup_dtr'+receiver+' td.dup_dtr_am_out').text("sunday");
+								$('#pop_dtr tbody #dup_dtr'+receiver+' td.dup_dtr_am_in').text("sunday");
+							}
+							
+							}
+							else if(receiver2 == 6){
+								if(!$('#dtr_info tbody #row'+receiver+' td.pm_out').text() && !$('#dtr_info tbody #row'+receiver+' td.am_in').text() && !$('#dtr_info tbody #row'+receiver+' td.am_out').text() && !$('#dtr_info tbody #row'+receiver+' td.pm_in').text()){
+									/* $('#dtr_info tbody #row'+receiver+' td.am_in').text("saturday");
+									$('#dtr_info tbody #row'+receiver+' td.am_out').text("saturday");
+									$('#dtr_info tbody #row'+receiver+' td.pm_in').text("saturday");
+									$('#dtr_info tbody #row'+receiver+' td.pm_out').text("saturday"); */
+									
+									$('#pop_dtr tbody #dtr'+receiver+' td.dtr_pm_out').text("saturday");
+									$('#pop_dtr tbody #dtr'+receiver+' td.dtr_pm_in').text("saturday");
+									$('#pop_dtr tbody #dtr'+receiver+' td.dtr_am_out').text("saturday");
+									$('#pop_dtr tbody #dtr'+receiver+' td.dtr_am_in').text("saturday");
+									
+									$('#pop_dtr tbody #dup_dtr'+receiver+' td.dup_dtr_pm_out').text("saturday");
+									$('#pop_dtr tbody #dup_dtr'+receiver+' td.dup_dtr_pm_in').text("saturday");
+									$('#pop_dtr tbody #dup_dtr'+receiver+' td.dup_dtr_am_out').text("saturday");
+									$('#pop_dtr tbody #dup_dtr'+receiver+' td.dup_dtr_am_in').text("saturday");
+								}
+							}
+							else{
+								
+							}
+					}
+					 
+					get_holidays(receiver,date_for_holiday);
+					
+					 },
+						  
+					error: function(){
+					alert("error");
+					}
+			});
+			//event.preventDefault();	
+}
+
+function get_holidays(receiver,date_for_holiday){
+	var holder = new Array();
+		$.ajax({
+		   url:'ocd_query.php',
+		   type: 'POST',
+		   data: {hol_pass_year: date_for_holiday},
+		   dataType: "json",
+		   success: function(data){
+			
+			holder = data;	   
+			 
+		   for (i=0;i<holder.length;i++){
+				if(holder[i]['dholdate']==date_for_holiday){
+									$('#dtr_info tbody #row'+receiver+' td.am_in').text("Holiday");
+									$('#dtr_info tbody #row'+receiver+' td.am_out').text("Holiday");
+									$('#dtr_info tbody #row'+receiver+' td.pm_in').text("Holiday");
+									$('#dtr_info tbody #row'+receiver+' td.pm_out').text("Holiday");
+									
+									$('#pop_dtr tbody #dtr'+receiver+' td.dtr_pm_out').text("Holiday");
+									$('#pop_dtr tbody #dtr'+receiver+' td.dtr_pm_in').text("Holiday");
+									$('#pop_dtr tbody #dtr'+receiver+' td.dtr_am_out').text("Holiday");
+									$('#pop_dtr tbody #dtr'+receiver+' td.dtr_am_in').text("Holiday");
+									
+									$('#pop_dtr tbody #dup_dtr'+receiver+' td.dup_dtr_pm_out').text("Holiday");
+									$('#pop_dtr tbody #dup_dtr'+receiver+' td.dup_dtr_pm_in').text("Holiday");
+									$('#pop_dtr tbody #dup_dtr'+receiver+' td.dup_dtr_am_out').text("Holiday");
+									$('#pop_dtr tbody #dup_dtr'+receiver+' td.dup_dtr_am_in').text("Holiday");
+				}
+			};	
+							
+			 
+			},
+			   error: function(){
+			  alert("error");
+			   }
+		   });
+	
+}
+
+$('#printdtr').click(function(event){
+	check_session();
+     var divContents = $("#print_dtr").html();
+            var printWindow = window.open('newWin.html','NewWindow','fullscreen=yes');
+           // printWindow.document.write('<html><head><title>DIV Contents</title>');
+            printWindow.document.write('</head><body >');
+            printWindow.document.write(divContents);
+            printWindow.document.write('</body></html>');
+            printWindow.document.close();
+            printWindow.window.print();
+			printWindow.close();
+			 
+	});
+/* $('#exportxls').click(function(){
+    window.open('data:application/vnd.ms-excel,' + $('#print_dtr').html());
+    e.preventDefault();
+			
+	 });	 */ 
+	 
+$("#rectify_attendance").click(function(event){
+		$('#attendance_logs tbody').empty();	 
+		$("#rectify_modal").modal('show');
+		$('#append_rectifications_inputs').hide();
+		$('#append_rectifications').hide();
+		$("#name_of_emp").text($("#owner_name").val());
+		$("#month_head").text("Month of " + $("#dtr_month option:selected").text());
+			 
+	});	 
+	
+$("#add_inputs").click(function(event){
+	if(input_count == 4){
+		alert("can add only up to 3");
+	}
+	else{
+$('#append_rectifications_inputs').append("<label>hour : </label> <input class='input_hr' name='input_hr[]' type='number' min='1' max='24' placeholder='24hr'/>"+
+						"<label> minutes: </label> <input class='input_min' name='input_min[]' value='00' type='number' min='00' max='60'/> " +
+						"<label>Action: </label>"+
+						"<select name='rect_io[]'>"+
+						"<option value=''>select</option>"+
+						"<option value='S'>In</option>"+
+						"<option value='E'>Out</option>"+
+						"<option value='X'>OB</option>"+
+						"<option value='Y'>OT</option>"+
+						 
+						"<option value='A'>duty staff in</option>"+
+						"<option value='F'>duty staff out</option>"+
+						"<option value='OL'>On Leave</option>"+
+						"<option value='DO'>Day Off</option>"+
+						"</select>"+
+						"</br>");	
+	 
+	input_count = input_count + 1;	
+}	
+});	 
+
+$("#reload_inputs").click(function(event){
+	input_count = 1
+$('#append_rectifications_inputs').empty().append("<label>hour : </label> <input class='input_hr' name='input_hr[]' type='number' min='1' max='24' placeholder='24hr'/>"+
+						"<label> minutes: </label> <input class='input_min' name='input_min[]' value='00' type='number' min='00' max='60'/> " +
+						"<label>Action: </label>"+
+						"<select name='rect_io[]'>"+
+						"<option value=''>select</option>"+
+						"<option value='S'>In</option>"+
+						"<option value='E'>Out</option>"+
+						"<option value='X'>OB</option>"+
+						"<option value='Y'>OT</option>"+
+						 
+						"<option value='A'>duty staff in</option>"+
+						"<option value='F'>duty staff out</option>"+
+						"<option value='OL'>On Leave</option>"+
+						"<option value='DO'>Day Off</option>"+
+						"</select>"+
+						"</br>");	
+	
+});	
+
+$("#save_rectify").click(function(event){
+	check_session();
+ 	var get_month_rec = pad2($('#dtr_month').val());
+ 	var get_day_rec = pad2($('#day_rec').val());
+	 
+ 	var get_year_rec = $('#dtr_year').val();
+	$.ajax({
+		url:'ocd_query.php',
+		type: 'POST',
+		data: $("#append_rectifications_inputs :input").serialize()+"&mnth="+get_month_rec+"&yr="+get_year_rec+"&emp="+$('#owner_number').val()+"&dday="+get_day_rec,
+		//dataType: "json",
+		success: function(response){
+			  
+			  //alert(response);
+		      get_emp_logs_to_rec();
+			  populate_dtr_table();	
+			  $("#attendance_logs").notify(response ,{className:'success',elementPosition:'top center',autoHideDelay: 2000});
+			  $.notify(response,{className:'success',globalPosition:'right middle',autoHideDelay: 2000});	
+					  },
+					  
+					error: function(){
+				alert("update_com_list error")
+					}
+			});
+			event.preventDefault(); 
+		
+	
+});	
+
+ 
+ $("#day_rec").change(function(event){
+	 get_emp_logs_to_rec();
+}); 
+
+function get_emp_logs_to_rec(){
+	
+	$('#append_rectifications_inputs').show();
+	$('#append_rectifications').show();
+	 var holder = new Array();
+		$.ajax({
+		   url:'ocd_query.php',
+		   type: 'POST',
+		   data: {rect_pass_year: $("#dtr_year").val(), rect_pass_month: $("#dtr_month").val(),rect_pass_day: $("#day_rec").val(),rect_pass_emp_number: $("#owner_number").val(),pass_dtr_half: $("#dtr_half").val() },
+		   dataType: "json",
+		   success: function(data){
+			
+			holder = data;	   
+			$('#attendance_logs tbody').empty();   
+		   for (i=0;i<holder.length;i++){
+			   var out_arrival;
+			   if(holder[i]['cin/out']=="S"){
+				   out_arrival ="in";
+			   }
+			   else if (holder[i]['cin/out']=="E"){
+				   out_arrival ="out";
+			   }
+			   else if (holder[i]['cin/out']=="X"){
+				   out_arrival ="OB";
+			   }
+			   else if (holder[i]['cin/out']=="Y"){
+				   out_arrival ="OT";
+			   }
+			   else if (holder[i]['cin/out']=="Z"){
+				   out_arrival ="duty staff";
+			   }
+			   else if (holder[i]['cin/out']=="A"){
+				   out_arrival ="duty staff in";
+			   }
+			   else if (holder[i]['cin/out']=="F"){
+				   out_arrival ="duty staff out";
+			   }
+			   else if (holder[i]['cin/out']=="DO"){
+				   out_arrival ="Day Off";
+			   }
+			   else if (holder[i]['cin/out']=="OL"){
+				   out_arrival ="On Leave";
+			   }
+			   
+			   
+		   $('#attendance_logs tbody').append("<tr id='"+holder[i]['id']+"' style='cursor:default'>"+
+				"<td  class=''>"+holder[i]['OrderTime1']+":"+pad2(holder[i]['OrderTime3'])+":"+pad2(holder[i]['sec_time'])+"</td>"+
+				"<td  class=''>"+out_arrival+"</td>"+ 
+				"<td  ><label class='deleteLink btn btn-danger'>remove</label></td>"+
+				"</tr>");
+			};	
+							
+			//location.reload();
+			$("#attendance_logs tbody tr .deleteLink").on("click",function(event) {
+						 
+						var tr = $(this).closest('tr');
+						var trid = $(this).closest('tr').attr('id');
+						 
+						remove_owner(trid);
+						tr.css("background-color","#FF3700");
+						tr.fadeOut(400, function(){
+							tr.remove();
+						});
+						return false;
+						;
+					});
+			},
+			   error: function(){
+			  alert("error");
+			   }
+		   });
+		   //event.preventDefault(); 
+}
+
+function remove_owner(receiver){
+	 	check_session();
+		var holder = new Array();
+		  $.ajax({
+			url:'ocd_query.php',
+			type: 'POST',
+			data: {del_id:receiver },
+		 
+			success: function(response){
+				    // alert(response);
+					
+					 populate_dtr_table();
+				     $("#attendance_logs").notify(response,{className:'error',elementPosition:'top center',autoHideDelay: 2000});
+				     $.notify(response,{className:'error',globalPosition:'right middle',autoHideDelay: 2000});
+					  },
+						  
+					error: function(){
+					alert("remove_owner error");
+					}
+			});
+			//event.preventDefault();	
+		
+	}
+
+function check_session(){
+	
+	 $.ajax({
+			url:'sessions.php',
+			type: 'POST',
+			data: {check_ses: 1},
+			 
+			success: function(data){
+				   if(data==0){
+					   alert('Session Expired, please login again');
+					   window.location.href='login';
+				   }
+					},
+						  
+					error: function(){
+					alert("error");
+					}
+			});
+	 
+}
+
+function tConvert (time) {
+  // Check correct time format and split into components
+  time = time.toString ().match (/^([01]\d|2[0-3])(:)([0-5]\d)(:[0-5]\d)?$/) || [time];
+
+  if (time.length > 1) { // If time format correct
+    time = time.slice (1);  // Remove full string match value
+    time[5] = +time[0] < 12 ? 'am' : 'pm'; // Set AM/PM
+    time[0] = +time[0] % 12 || 12; // Adjust hours
+  }
+  return time.join (''); // return adjusted time or original string
+}
+         
+</script>
